@@ -257,7 +257,7 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
   return (
     <>
       <div className="mn-intro">
-        <h1 className="mn-lede">Rafael Bacellar, senior product designer. <span>Education, SaaS and games, for businesses and the people they serve.</span></h1>
+        <h1 className="mn-lede">Rafael Bacellar, senior product designer. <span>Education, SaaS and games, for B2B and B2C products.</span></h1>
         <div className="mn-modes" role="group" aria-label="Arrange projects">
           {MODES.map(({ id, label, Icon }) => (
             <button key={id} type="button" aria-pressed={mode === id} aria-label={`${label} view`} onClick={() => choose(id)}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /><span>{label}</span></button>

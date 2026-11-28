@@ -40,7 +40,7 @@ export function ResumeView() {
       </section>
 
       <section className="mn-r-sec" aria-labelledby="mn-rec">
-        <h2 id="mn-rec">What colleagues say</h2>
+        <h2 id="mn-rec">Recommendations</h2>
         <div className="mn-r-quotes">
           {quotes.map((q) => (
             <figure key={q.author}>
