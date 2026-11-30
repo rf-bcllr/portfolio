@@ -109,12 +109,13 @@
 .mn-next-c { position:relative; display:block; aspect-ratio:1.3; overflow:hidden; border-radius:10px; }
 
 /* Resume */
-.mn-resume { width:100%; max-width:960px; margin:0 auto; padding:clamp(24px, 6vh, 64px) var(--pad) 96px; }
+/* The same margins as the header, so the download button, the dividers, the nav and the assistant button share one right edge */
+.mn-resume { width:100%; padding:clamp(24px, 6vh, 64px) var(--pad) 96px; }
 .mn-r-head { display:flex; align-items:center; gap:20px; }
 .mn-r-head img { width:88px; height:88px; object-fit:cover; object-position:50% 18%; border-radius:14px; outline:1px solid rgb(0 0 0 / .1); outline-offset:-1px; }
 .mn-r-head h1 { font-size:clamp(28px, 3vw, 40px); line-height:1.1; letter-spacing:-.03em; }
 .mn-r-head p { margin-top:4px; color:var(--soft); font-size:17px; }
-.mn-r-acts { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto; }
+.mn-r-acts { display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; margin-left:auto; }
 .mn-btn { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px 0 15px; border-radius:999px; background:var(--ink); color:#fff; font-size:15px; font-weight:500; white-space:nowrap; transition:background-color .15s, scale .15s; }
 .mn-btn:hover { background:#303238; }
 .mn-btn.is-ghost { background:#fff; box-shadow:inset 0 0 0 1px #d3d5da; color:var(--ink); padding:0 18px; }
@@ -127,7 +128,7 @@
 .mn-r-exp .mn-r-d { max-width:54ch; margin-top:4px; color:var(--soft); font-size:15px; text-wrap:pretty; }
 .mn-r-quotes { display:grid; gap:48px; }
 .mn-r-quotes figure { margin:0; }
-.mn-r-quotes blockquote { margin:0; font-size:20px; line-height:1.45; letter-spacing:-.012em; text-wrap:pretty; }
+.mn-r-quotes blockquote { max-width:36em; margin:0; font-size:20px; line-height:1.45; letter-spacing:-.012em; text-wrap:pretty; }
 .mn-r-quotes figcaption { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin-top:12px; font-size:15px; }
 .mn-r-quotes figcaption img { width:32px; height:32px; border-radius:50%; object-fit:cover; outline:1px solid rgb(0 0 0 / .1); outline-offset:-1px; }
 .mn-r-quotes figcaption span { color:var(--soft); }
@@ -148,7 +149,7 @@
 @keyframes mn-fade { from { opacity:0; } } @keyframes mn-pop { from { opacity:0; transform:translateY(8px) scale(.98); } }
 
 /* The assistant keeps its place, in this page's voice */
-body:has(.mn) .ask-fab { width:48px; padding:0; gap:0; justify-content:center; border:0; background:#111214; box-shadow:none; }
+body:has(.mn) .ask-fab { right:clamp(20px, 2.5vw, 40px); width:48px; padding:0; gap:0; justify-content:center; border:0; background:#111214; box-shadow:none; }
 body:has(.mn) .ask-fab-label { position:absolute; opacity:0; pointer-events:none; }
 
 /* The arrival notice keeps clear of the project index */
@@ -195,5 +196,5 @@ body:has(.mn-index) .live-arrival { bottom:84px; }
 .mn-live .ars-mods, .mn-live .cqs-actor, .mn-live .wrs-dash, .mn-live .lps-form, .mn-live .spf-ledger { display:none !important; }
 .mn-live .ai-scrim { background:transparent !important; }
 
-.mn-cover > img.mn-still-cover { inset:0; width:100%; height:100%; object-fit:cover; box-shadow:none; }
-.mn-cover > img.mn-still-cover[data-live] { opacity:0; transition:opacity 0s .25s; }
+/* In the row, the live piece takes over from the still images once it has mounted */
+.mn-cover > img[data-live] { opacity:0; transition:opacity 0s .25s; }

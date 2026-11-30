@@ -25,7 +25,7 @@ export function ResumeView() {
           <p>Senior product designer</p>
         </div>
         <div className="mn-r-acts">
-        <button type="button" className="mn-btn is-ghost" onClick={() => setCerts(true)}>Certifications</button>
+        <button type="button" className="mn-link" onClick={() => setCerts(true)}>Certifications</button>
         <button type="button" className="mn-btn" onClick={() => generateResumePDF("en")}><ArrowDown size={16} strokeWidth={2} aria-hidden="true" /> Download resume</button>
         </div>
       </header>

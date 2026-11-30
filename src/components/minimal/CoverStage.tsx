@@ -31,28 +31,24 @@ const memory: { mode: Mode; pos: number; entered: boolean } = { mode: "row", pos
 
 /** `home`: the cover on the home page, running the project\u2019s own interaction (`run`) or holding its frame. */
 export function Covers({ p, home = false, live = false, run = false }: { p: Project; home?: boolean; live?: boolean; run?: boolean }) {
-  if (home && p.live && LIVE_COVERS) {
-    const { C, left, top, width, still } = p.live;
+  const playing = home && live && !!p.live && LIVE_COVERS;
+  // The still cover: the project's images, placed one by one. In the row, once the piece is live it takes over from them.
+  const images = p.covers.map((c) => (
+    <img key={c.src} src={c.src} alt="" draggable={false} className={c.flat ? "is-flat" : ""} data-live={playing || undefined} style={{ left: `${c.left}%`, top: `${c.top}%`, width: `${c.width}%`, borderRadius: c.round }} />
+  ));
+  if (playing && p.live) {
+    const { C, left, top, width } = p.live;
     return (
       <>
-        {/* The cover as a picture: shown in every arrangement but the row, and under the live piece while it starts */}
-        <img className="mn-still-cover" src={still} alt="" draggable={false} data-live={live || undefined} />
-        {live && (
-          // While the row moves the piece holds its frame (no work, no image swap), and plays when it is still
-          <span className="mn-live" data-ss-fill="" data-ss-paused={run ? undefined : ""} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}>
-            <C />
-          </span>
-        )}
+        {images}
+        {/* While the row moves the piece holds its frame (no work, no image swap), and plays when it is still */}
+        <span className="mn-live" data-ss-fill="" data-ss-paused={run ? undefined : ""} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}>
+          <C />
+        </span>
       </>
     );
   }
-  return (
-    <>
-      {p.covers.map((c) => (
-        <img key={c.src} src={c.src} alt="" draggable={false} className={c.flat ? "is-flat" : ""} style={{ left: `${c.left}%`, top: `${c.top}%`, width: `${c.width}%`, borderRadius: c.round }} />
-      ))}
-    </>
-  );
+  return <>{images}</>;
 }
 
 export function CoverStage({ href, onOpen, last }: { href: (id: string) => string; onOpen: (id: string) => void; last: string | null }) {
