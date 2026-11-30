@@ -126,7 +126,7 @@ export function MinimalPortfolio() {
 
   const project = PROJECTS.find((p) => p.id === view);
   useEffect(() => {
-    document.title = project ? `${project.name} · Rafael Bacellar` : view === RESUME ? "Resume · Rafael Bacellar" : "Rafael Bacellar, product designer";
+    document.title = project ? `${project.name} | Rafael Bacellar` : view === RESUME ? "Resume | Rafael Bacellar" : "Rafael Bacellar | Senior product designer";
   }, [project, view]);
   const link = (id: string | null) => ({
     href: path(id),
