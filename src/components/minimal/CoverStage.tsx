@@ -306,6 +306,8 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
 
   // Which covers play their interaction: a few at rest, the one in front in the spiral and the stack, the one pointed at
   const running = (i: number) => {
+    // ?posters: every live piece shows at once, for regenerating the posters under them
+    if (new URLSearchParams(window.location.search).has("posters")) return true;
     if (!settled || reduced()) return false;
     if (hint === i) return true;
     if (mode === "row") return i >= active && i <= active + 3;
