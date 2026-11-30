@@ -35,7 +35,7 @@ export type Project = Sec & {
   /** Stage pieces whose product runs off the foot of the panel */
   bleed: boolean;
   /** The project\u2019s own interaction, running on the cover: the live piece, placed and cropped in percentages of the cover */
-  live?: { C: ComponentType; left: number; top: number; width: number; poster: string };
+  live?: { C: ComponentType; left: number; top: number; width: number; still: string };
   /** A shorter name for the index under the covers */
   short?: string;
   /** The cover is one picture: it zooms gently instead of lifting its screens */
@@ -94,13 +94,13 @@ const ChegueiCover = () => createElement(ChegueiSystem, { cover: true });
 const CalendarCover = () => createElement(CalendarDay, { cover: true });
 const WritingCover = () => createElement(WritingSystem, { cover: true });
 const LIVE: Record<string, NonNullable<Project["live"]>> = {
-  "meu-arco": { C: ArcoSystem, left: -3.6, top: 9, width: 182, poster: meuArco },
-  "students-transportation": { C: ChegueiCover, left: -0.1, top: 0, width: 115.9, poster: chegueiP },
-  "ai-image-generation": { C: AiImgPrompt, left: 6.25, top: 5.75, width: 87.5, poster: aiP },
-  calendar: { C: CalendarCover, left: 4, top: 4, width: 92, poster: calP },
-  "ai-writing-assistant": { C: WritingCover, left: 4, top: 4, width: 92, poster: wrP },
-  "lesson-plan-tool": { C: LessonSystem, left: 5.4, top: 8.1, width: 148.6, poster: lessonP },
-  "health-food-delivery": { C: SaudeRoute, left: -3.6, top: 9, width: 182, poster: saudeP },
+  "meu-arco": { C: ArcoSystem, left: -3.6, top: 9, width: 182, still: meuArco },
+  "students-transportation": { C: ChegueiCover, left: -0.1, top: 0, width: 115.9, still: chegueiP },
+  "ai-image-generation": { C: AiImgPrompt, left: 6.25, top: 5.75, width: 87.5, still: aiP },
+  calendar: { C: CalendarCover, left: 4, top: 4, width: 92, still: calP },
+  "ai-writing-assistant": { C: WritingCover, left: 4, top: 4, width: 92, still: wrP },
+  "lesson-plan-tool": { C: LessonSystem, left: 5.4, top: 8.1, width: 148.6, still: lessonP },
+  "health-food-delivery": { C: SaudeRoute, left: -3.6, top: 9, width: 182, still: saudeP },
 };
 
 export const PROJECTS: Project[] = SECTIONS.map((s) => {

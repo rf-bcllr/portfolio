@@ -423,6 +423,11 @@ export function Stage<S extends object>({
     let onScreen = false
     let hovering = false
     let done = false
+    // A host can freeze the scene in place (data-ss-paused on any ancestor), for example while the
+    // page around it is moving. Frozen, it keeps the frame it was showing and does no work; when
+    // released it starts its story again from the top.
+    const pausedByHost = () => !!root.closest('[data-ss-paused]')
+    let frozen = pausedByHost()
 
     // Idle: a cursor waiting to start reads as a stuck one, so before its
     // first move it steps out of the shot. Once it has acted, resting to
@@ -482,7 +487,7 @@ export function Stage<S extends object>({
     }
 
     const start = () => {
-      if (ctrl || done || !onScreen || document.hidden) return
+      if (ctrl || done || frozen || !onScreen || document.hidden) return
       if (play === 'hover' && !hovering) return
       cancelReset()
       if (cursor) place(resolve(restAt()))
@@ -521,7 +526,7 @@ export function Stage<S extends object>({
       if (!done) reset(glide)
     }
 
-    const markOffscreen = () => stage.toggleAttribute('data-offscreen', !onScreen || document.hidden)
+    const markOffscreen = () => stage.toggleAttribute('data-offscreen', !onScreen || document.hidden || frozen)
     markOffscreen()
     const io = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting
@@ -535,6 +540,22 @@ export function Stage<S extends object>({
       document.hidden ? stop() : start()
     }
     document.addEventListener('visibilitychange', onVisibility)
+    const onHostPause = () => {
+      const now = pausedByHost()
+      if (now === frozen) return
+      frozen = now
+      markOffscreen()
+      if (frozen) {
+        unwatchIdle()
+        ctrl?.abort()
+        ctrl = null
+      } else {
+        reset()
+        start()
+      }
+    }
+    const hostWatch = new MutationObserver(onHostPause)
+    for (let host: HTMLElement | null = root.parentElement; host; host = host.parentElement) hostWatch.observe(host, { attributes: true, attributeFilter: ['data-ss-paused'] })
     const enter = () => {
       hovering = true
       start()
@@ -549,6 +570,7 @@ export function Stage<S extends object>({
     }
     return () => {
       io.disconnect()
+      hostWatch.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
       root.removeEventListener('pointerenter', enter)
       root.removeEventListener('pointerleave', leave)

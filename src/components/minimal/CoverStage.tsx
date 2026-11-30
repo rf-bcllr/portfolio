@@ -21,21 +21,25 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const settle = (t: number) => 1 - Math.pow(1 - t, 4); // out: the first arrival
 const clamp = (p: number) => Math.max(0, Math.min(N - 1, p));
 const ring = (p: number) => ((p % N) + N) % N;
+// Set to false to go back to the still covers (the project art, no interaction)
+const LIVE_COVERS = true;
 const mark = (el: HTMLElement, k: string, on: boolean) => { if (on !== (k in el.dataset)) { if (on) el.dataset[k] = ""; else delete el.dataset[k]; } };
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Kept across visits to a project, so coming back finds the page as it was left
 const memory: { mode: Mode; pos: number; entered: boolean } = { mode: "row", pos: 0, entered: false };
 
-/** `home`: the cover on the home page, which carries a poster of its live piece; `run`: the piece is playing now. */
-export function Covers({ p, home = false, run = false }: { p: Project; home?: boolean; run?: boolean }) {
-  if (home && p.live) {
-    const { C, left, top, width, poster } = p.live;
+/** `home`: the cover on the home page, running the project\u2019s own interaction (`run`) or holding its frame. */
+export function Covers({ p, home = false, live = false, run = false }: { p: Project; home?: boolean; live?: boolean; run?: boolean }) {
+  if (home && p.live && LIVE_COVERS) {
+    const { C, left, top, width, still } = p.live;
     return (
       <>
-        <img className="mn-poster" src={poster} alt="" draggable={false} data-run={run || undefined} />
-        {run && (
-          <span className="mn-live" style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}>
+        {/* The cover as a picture: shown in every arrangement but the row, and under the live piece while it starts */}
+        <img className="mn-still-cover" src={still} alt="" draggable={false} data-live={live || undefined} />
+        {live && (
+          // While the row moves the piece holds its frame (no work, no image swap), and plays when it is still
+          <span className="mn-live" data-ss-fill="" data-ss-paused={run ? undefined : ""} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}>
             <C />
           </span>
         )}
@@ -56,6 +60,7 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
   const [active, setActive] = useState(() => Math.round(memory.pos));
   const [hint, setHint] = useState<number | null>(null);
   const [settled, setSettled] = useState(false);
+  const [liveReady, setLiveReady] = useState(false);
   const settleTimer = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLLIElement | null)[]>([]);
@@ -158,7 +163,7 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
     if (busy || !still) raf.current = requestAnimationFrame(loop);
     else {
       raf.current = 0; prev.current = 0;
-      // The interactions play only once the covers have been still for a moment: moving covers show their posters
+      // The interactions play only once the covers have been still for a moment; while they move, each holds its frame
       window.clearTimeout(settleTimer.current);
       settleTimer.current = window.setTimeout(() => setSettled(true), 350);
     }
@@ -234,7 +239,7 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
       rest();
     };
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input, textarea, [role=dialog], [role=radiogroup]")) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, [role=dialog], [role=radiogroup]")) return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -304,15 +309,17 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
   };
   const point = (i: number | null) => { hintRef.current = modeRef.current === "grid" ? i : null; setHint(hintRef.current); wake(); };
 
+  // The interactions exist only in the row, and start once it has been still for a moment
+  useEffect(() => {
+    if (mode !== "row") setLiveReady(false);
+    else if (settled) setLiveReady(true);
+  }, [mode, settled]);
+  const liveOn = mode === "row" && liveReady;
   // Which covers play their interaction: a few at rest, the one in front in the spiral and the stack, the one pointed at
   const running = (i: number) => {
-    // ?posters: every live piece shows at once, for regenerating the posters under them
-    if (new URLSearchParams(window.location.search).has("posters")) return true;
     if (!settled || reduced()) return false;
-    if (hint === i) return true;
-    if (mode === "row") return i >= active && i <= active + 3;
-    if (mode === "spiral" || mode === "stack") return i === active;
-    return false;
+    if (mode !== "row") return false;
+    return hint === i || (i >= active && i <= active + 3);
   };
   const current = PROJECTS[active];
   return (
@@ -331,7 +338,7 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
           {PROJECTS.map((p, i) => (
             <li key={p.id} data-still={p.still || undefined} ref={(el) => { cards.current[i] = el; }} style={{ ["--ratio" as string]: p.ratio } as CSSProperties} data-active={active === i || undefined}>
               <a href={href(p.id)} draggable={false} className="mn-card" aria-label={`${p.name}, ${p.company}`} onClick={click(i)} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) goTo(i); }} onPointerEnter={() => point(i)} onPointerLeave={() => point(null)}>
-                <span ref={(el) => { covers.current[i] = el; }} className="mn-cover" style={{ background: p.ground, viewTransitionName: last === p.id ? "mn-hero" : undefined } as CSSProperties}><Covers p={p} home run={running(i)} /></span>
+                <span ref={(el) => { covers.current[i] = el; }} className="mn-cover" style={{ background: p.ground, viewTransitionName: last === p.id ? "mn-hero" : undefined } as CSSProperties}><Covers p={p} home live={liveOn} run={running(i)} /></span>
                 <span className="mn-cap" aria-hidden="true"><b>{p.name}</b><span>{p.company}</span></span>
               </a>
             </li>

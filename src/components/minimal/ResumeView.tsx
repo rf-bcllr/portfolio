@@ -4,7 +4,7 @@ import { ArrowDown } from "lucide-react";
 import inisAvatar from "@/assets/inis-avatar.png";
 import esdrasAvatar from "@/assets/esdras-avatar.png";
 import { CertificationsModal } from "./CertificationsModal";
-import { person, portrait } from "@/components/canvas/shared";
+import { portrait } from "@/components/canvas/shared";
 import { experiences } from "@/data/resume";
 import { translations } from "@/hooks/useTranslations";
 import { generateResumePDF } from "@/utils/generateResumePDF";
@@ -24,7 +24,10 @@ export function ResumeView() {
           <h1>Rafael Bacellar</h1>
           <p>Senior product designer</p>
         </div>
+        <div className="mn-r-acts">
+        <button type="button" className="mn-btn is-ghost" onClick={() => setCerts(true)}>Certifications</button>
         <button type="button" className="mn-btn" onClick={() => generateResumePDF("en")}><ArrowDown size={16} strokeWidth={2} aria-hidden="true" /> Download resume</button>
+        </div>
       </header>
 
       <section className="mn-r-sec" aria-labelledby="mn-exp">
@@ -51,10 +54,6 @@ export function ResumeView() {
         </div>
       </section>
 
-      <p className="mn-r-foot">
-        <a className="mn-link" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-        <button type="button" className="mn-link" onClick={() => setCerts(true)}>Certifications</button>
-      </p>
       {certs && <CertificationsModal onClose={() => setCerts(false)} />}
     </article>
   );
