@@ -46,12 +46,13 @@ async function script(a: Act<S>) {
   await a.move({ x: 700, y: 480 });
 }
 
-export function WritingSystem() {
+/** `cover`: the window sits whole inside a square stage, for the project\u2019s cover on the home page. */
+export function WritingSystem({ cover = false }: { cover?: boolean }) {
   return (
-    <Stage width={740} height={500} initial={START} poster={{ ...START, words: WORDS, toast: true, love: true }} script={script} keys="bottom-left" cursor={{ at: { x: 700, y: 480 } }} className="wrs">
+    <Stage width={cover ? 608 : 740} height={cover ? 608 : 500} initial={START} poster={{ ...START, words: WORDS, toast: true, love: true }} script={script} keys="bottom-left" cursor={{ at: { x: cover ? 560 : 700, y: cover ? 580 : 480 } }} className="wrs">
       {(s) => (
         <>
-          <div className="wrs-win">
+          <div className="wrs-win" style={cover ? { top: 52, height: 504 } : undefined}>
             <div className="wrs-top"><b className="wrs-logo">isaac</b><span>Novo comunicado</span><X size={16} className="wrs-x" /></div>
             <div className="wrs-body">
               <p className="wrs-to"><b>Destinatários (39 selecionados)</b> <span>Remover todos</span></p>

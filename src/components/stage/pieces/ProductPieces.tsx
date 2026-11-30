@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Maximize, Minimize } from "lucide-react";
 import {
   BookOpen, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, CircleDollarSign, FileCheck2,
   GraduationCap, Home, MapPin, MessageCircle, MoreHorizontal, Navigation, Plus, Search, SlidersHorizontal,
@@ -265,8 +266,10 @@ export function IonSheets() {
 
 /** The game itself, playable in the page; it only loads once it scrolls near. */
 export function QuestPlay() {
+  const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const navigate = useNavigate();
+  const [full, setFull] = useState(false);
   // The game's "Recruiter Mode" button leads to the Resume page, as it does on /play
   useEffect(() => {
     const onMessage = (ev: MessageEvent) => {
@@ -276,9 +279,33 @@ export function QuestPlay() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [navigate]);
+  // Native full screen where the browser allows it; a fixed, page-filling frame where it does not (iPhone)
+  const native = typeof document !== "undefined" && !!document.fullscreenEnabled;
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === wrap.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  useEffect(() => {
+    if (native || !full) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
+  }, [native, full]);
+  const toggle = () => {
+    if (native) {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void wrap.current?.requestFullscreen().then(() => frame.current?.focus()).catch(() => setFull(true));
+    } else setFull((v) => !v);
+  };
   return (
-    <div className="pc-game">
+    <div ref={wrap} className={`pc-game ${full && !native ? "is-fixed" : ""}`}>
       <iframe ref={frame} src={`${import.meta.env.BASE_URL}game/index.html`} title="End-to-End: Quest for the Next Product, playable" loading="lazy" allow="autoplay; fullscreen" />
+      <button type="button" className="pc-full" onClick={toggle} aria-label={full ? "Exit full screen" : "Play full screen"}>
+        {full ? <Minimize size={18} /> : <Maximize size={18} />}<span>{full ? "Exit" : "Full screen"}</span>
+      </button>
     </div>
   );
 }

@@ -12,13 +12,30 @@ import lia from "@/assets/ionic-local/lia-hover.webp";
 import quest from "@/assets/quest-local/quest-logo.webp";
 import saude from "@/assets/thumbs/saude.webp";
 import writing from "@/assets/thumbs/writing.webp";
+import { createElement, type ComponentType } from "react";
+import meuArco from "@/assets/covers/meu-arco.webp";
+import chegueiP from "@/assets/covers/students-transportation.webp";
+import aiP from "@/assets/covers/ai-image-generation.webp";
+import calP from "@/assets/covers/calendar.webp";
+import wrP from "@/assets/covers/ai-writing-assistant.webp";
+import lessonP from "@/assets/covers/lesson-plan-tool.webp";
+import saudeP from "@/assets/covers/health-food-delivery.webp";
 import { SECTIONS, type Sec } from "@/components/canvas/canvasFrames";
+import { AiImgPrompt } from "@/components/stage/pieces/AiImagePieces";
+import { ArcoSystem } from "@/components/stage/pieces/ArcoSystem";
+import { CalendarDay } from "@/components/stage/pieces/CalendarDay";
+import { ChegueiSystem } from "@/components/stage/pieces/ChegueiSystem";
+import { LessonSystem } from "@/components/stage/pieces/LessonSystem";
+import { SaudeRoute } from "@/components/stage/pieces/SaudeFlows";
+import { WritingSystem } from "@/components/stage/pieces/WritingSystem";
 
 export type Cover = { src: string; alt: string; left: number; top: number; width: number; flat?: boolean; round?: string };
 export type Project = Sec & {
   name: string; line: string; company: string; year: string; ground: string; ratio: number; covers: Cover[];
   /** Stage pieces whose product runs off the foot of the panel */
   bleed: boolean;
+  /** The project\u2019s own interaction, running on the cover: the live piece, placed and cropped in percentages of the cover */
+  live?: { C: ComponentType; left: number; top: number; width: number; poster: string };
   /** A shorter name for the index under the covers */
   short?: string;
   /** The cover is one picture: it zooms gently instead of lifting its screens */
@@ -72,7 +89,21 @@ const LOOKS: Record<string, Look> = {
   },
 };
 
+// The mascot and the game stay still: their covers are the art itself, and hover moves it
+const ChegueiCover = () => createElement(ChegueiSystem, { cover: true });
+const CalendarCover = () => createElement(CalendarDay, { cover: true });
+const WritingCover = () => createElement(WritingSystem, { cover: true });
+const LIVE: Record<string, NonNullable<Project["live"]>> = {
+  "meu-arco": { C: ArcoSystem, left: -3.6, top: 9, width: 182, poster: meuArco },
+  "students-transportation": { C: ChegueiCover, left: -0.1, top: 0, width: 115.9, poster: chegueiP },
+  "ai-image-generation": { C: AiImgPrompt, left: 6.25, top: 5.75, width: 87.5, poster: aiP },
+  calendar: { C: CalendarCover, left: 4, top: 4, width: 92, poster: calP },
+  "ai-writing-assistant": { C: WritingCover, left: 4, top: 4, width: 92, poster: wrP },
+  "lesson-plan-tool": { C: LessonSystem, left: 5.4, top: 8.1, width: 148.6, poster: lessonP },
+  "health-food-delivery": { C: SaudeRoute, left: -3.6, top: 9, width: 182, poster: saudeP },
+};
+
 export const PROJECTS: Project[] = SECTIONS.map((s) => {
   const [company, year] = s.facts.split(" · ");
-  return { ...s, ...LOOKS[s.id], company, year };
+  return { ...s, ...LOOKS[s.id], live: LIVE[s.id], company, year };
 });

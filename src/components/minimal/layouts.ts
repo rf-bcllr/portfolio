@@ -35,15 +35,18 @@ function row(b: StageBox, i: number, pos: number): Pose {
   return { x: -b.w / 2 + b.pad + t.left[i] + w / 2 - rowScroll(b, pos), y: (b.top + b.bottom) / 2 - CAP / 2 - b.h / 2, z: 0, ry: 0, rz: 0, s: 1, o: 1, clip: 0, cap: 1, veil: 0 };
 }
 
+/** Distance in places from the front, going round: the covers form a ring, so there is no first or last. */
+const around = (i: number, pos: number, n: number, from = -n / 2) => ((((i - pos - from) % n) + n) % n) + from;
+
 function spiral(b: StageBox, i: number, pos: number): Pose {
-  const d = i - pos;
+  const d = around(i, pos, b.ratios.length);
   const room = b.bottom - b.top - 64;
   const narrow = b.w < 700;
   const size = Math.min(room * 0.74, 400, (b.w * (narrow ? 0.64 : 0.36)) / b.ratios[i]);
   const radius = narrow ? b.w * 0.92 : Math.min(600, b.w * 0.37);
   const a = d * 0.84; // about 48 degrees a step: seven or eight covers to a turn
   const depth = (1 - Math.cos(a)) / 2; // 0 in front, 1 at the far side
-  const far = Math.max(0, Math.abs(d) - 4);
+  const far = Math.max(0, Math.abs(d) - 3.4) / 1.1;
   return {
     x: Math.sin(a) * radius,
     y: (b.top + b.bottom - 64) / 2 - b.h / 2 + d * (narrow ? 46 : 58),
@@ -61,7 +64,8 @@ function spiral(b: StageBox, i: number, pos: number): Pose {
 
 const DECK = 1.3; // every card in the stack is cropped to this shape, from its foot
 function stack(b: StageBox, i: number, pos: number): Pose {
-  const d = i - pos;
+  // The front card leaves one way and comes back from the bottom of the deck
+  const d = around(i, pos, b.ratios.length, -1);
   const room = b.bottom - b.top - 64;
   const width = Math.min(b.w - b.pad * 2, 760, (room - 96) * DECK);
   const height = width / DECK;

@@ -34,11 +34,12 @@ async function script(a: Act<D>) {
 const WEEKS = [[27, 28, 29, 30, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10], [11, 12, 13, 14, 15, 16, 17], [18, 19, 20, 21, 22, 23, 24]];
 const DOTS: Record<number, string[]> = { 1: ["y"], 4: ["y"], 7: ["g"], 9: ["b"], 12: ["h", "y"], 15: ["y"], 16: ["y"], 19: ["g"], 20: ["a"], 21: ["b"], 22: ["g"], 24: ["y"] };
 
-export function CalendarDay() {
+/** `cover`: the window sits whole inside the stage, with an even margin, for the project\u2019s cover on the home page. */
+export function CalendarDay({ cover = false }: { cover?: boolean }) {
   return (
-    <Stage width={860} height={620} initial={D0} poster={{ busy: false, made: true, typing: NW.length, note: true }} script={script} cursor={{ at: { x: 820, y: 595 } }} className="cld">
+    <Stage width={cover ? 910 : 860} height={cover ? 700 : 620} initial={D0} poster={{ busy: false, made: true, typing: NW.length, note: true }} script={script} cursor={{ at: { x: cover ? 870 : 820, y: cover ? 675 : 595 } }} className="cld">
       {(s) => (
-        <div className="cld-win">
+        <div className="cld-win" style={cover ? { top: 48, right: 24, bottom: 49 } : undefined}>
           <div className="cld-head"><span className="cld-ic"><CalendarDays size={22} /></span><div><b>Calendário</b><span>Organize seu ano letivo: anote compromissos, acompanhe os feriados e planeje suas aulas</span></div><span className="cld-gear"><Settings size={18} /></span></div>
           <div className="cld-bar"><span className="cld-today">Hoje</span><ChevronLeft size={18} /><ChevronRight size={18} /><b>Quinta-feira, 15 de outubro</b><span className="cld-tabs"><i className="is-on">Dia</i><i>Semana</i><i>Mês</i></span></div>
           <div className="cld-body">

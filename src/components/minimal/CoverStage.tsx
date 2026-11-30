@@ -20,13 +20,28 @@ const STAGGER = 34; // 9 cards: the last one leaves 0.27s after the first
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // in-out: a trip has a start and an end
 const settle = (t: number) => 1 - Math.pow(1 - t, 4); // out: the first arrival
 const clamp = (p: number) => Math.max(0, Math.min(N - 1, p));
+const ring = (p: number) => ((p % N) + N) % N;
 const mark = (el: HTMLElement, k: string, on: boolean) => { if (on !== (k in el.dataset)) { if (on) el.dataset[k] = ""; else delete el.dataset[k]; } };
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Kept across visits to a project, so coming back finds the page as it was left
 const memory: { mode: Mode; pos: number; entered: boolean } = { mode: "row", pos: 0, entered: false };
 
-export function Covers({ p }: { p: Project }) {
+/** `home`: the cover on the home page, which carries a poster of its live piece; `run`: the piece is playing now. */
+export function Covers({ p, home = false, run = false }: { p: Project; home?: boolean; run?: boolean }) {
+  if (home && p.live) {
+    const { C, left, top, width, poster } = p.live;
+    return (
+      <>
+        <img className="mn-poster" src={poster} alt="" draggable={false} data-run={run || undefined} />
+        {run && (
+          <span className="mn-live" style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}>
+            <C />
+          </span>
+        )}
+      </>
+    );
+  }
   return (
     <>
       {p.covers.map((c) => (
@@ -40,6 +55,8 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
   const [mode, setMode] = useState<Mode>(memory.mode);
   const [active, setActive] = useState(() => Math.round(memory.pos));
   const [hint, setHint] = useState<number | null>(null);
+  const [settled, setSettled] = useState(false);
+  const settleTimer = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLLIElement | null)[]>([]);
   const covers = useRef<(HTMLElement | null)[]>([]);
@@ -56,6 +73,7 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
   const suppress = useRef(false);
   const idle = useRef(0);
   const hintRef = useRef<number | null>(null);
+  const lock = useRef(0);
 
   const measure = useCallback(() => {
     const el = stage.current;
@@ -129,24 +147,49 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
     const gap = target.current - pos.current;
     const still = Math.abs(gap) < 0.0008;
     pos.current = still || reduced() ? target.current : pos.current + gap * (1 - Math.exp(-dt / 110));
+    if (still && (modeRef.current === "spiral" || modeRef.current === "stack") && Math.abs(pos.current) > N * 2) {
+      const shift = ring(pos.current) - pos.current;
+      pos.current += shift; target.current += shift;
+    }
     memory.pos = target.current;
     const busy = draw(time);
-    const a = Math.round(clamp(pos.current));
+    const a = Math.round(ring(pos.current)) % N;
     setActive((x) => (x === a ? x : a));
     if (busy || !still) raf.current = requestAnimationFrame(loop);
-    else { raf.current = 0; prev.current = 0; }
+    else {
+      raf.current = 0; prev.current = 0;
+      // The interactions play only once the covers have been still for a moment: moving covers show their posters
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => setSettled(true), 350);
+    }
   }, [draw]);
 
-  const wake = useCallback(() => { if (!raf.current) { prev.current = 0; raf.current = requestAnimationFrame(loop); } }, [loop]);
+  const wake = useCallback(() => { window.clearTimeout(settleTimer.current); if (!raf.current) { prev.current = 0; raf.current = requestAnimationFrame(loop); } }, [loop]);
 
-  const to = useCallback((p: number) => { target.current = clamp(p); wake(); }, [wake]);
+  // Spiral and stack turn without end; the row goes back to the start (or the end) when pushed past it
+  const to = useCallback((p: number, wrap = false) => {
+    const m = modeRef.current;
+    if (m === "spiral" || m === "stack") target.current = p;
+    else if (wrap && p > N - 1 + 0.3) target.current = 0;
+    else if (wrap && p < -0.3) target.current = N - 1;
+    else target.current = clamp(p);
+    setSettled(false);
+    wake();
+  }, [wake]);
+  /** The nearest way round to a place, for the index and the arrows */
+  const goTo = useCallback((i: number) => {
+    const m = modeRef.current;
+    if (m === "row") return to(i);
+    const k = Math.round(target.current);
+    to(k + ((((i - k + N / 2) % N) + N) % N) - N / 2);
+  }, [to]);
   /** In the spiral and the stack one cover is always in front */
   const rest = useCallback((delay = 160) => {
     window.clearTimeout(idle.current);
     if (modeRef.current !== "spiral" && modeRef.current !== "stack") return;
     idle.current = window.setTimeout(() => { if (!drag.current) to(Math.round(target.current)); }, delay);
   }, [to]);
-  const step = useCallback((d: 1 | -1) => to(Math.round(target.current) + d), [to]);
+  const step = useCallback((d: 1 | -1) => to(Math.round(target.current) + d, true), [to]);
 
   const choose = (m: Mode) => {
     if (m === modeRef.current) return;
@@ -154,8 +197,14 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
     setMode(m);
     setHint(null);
     hintRef.current = null;
-    if (m === "spiral" || m === "stack") target.current = clamp(Math.round(target.current));
+    {
+      const shift = ring(pos.current) - pos.current; // the ring means the same thing shifted by whole turns
+      pos.current += shift; target.current += shift;
+      target.current = m === "spiral" || m === "stack" ? Math.round(target.current) : clamp(Math.round(target.current));
+      if (m === "row" || m === "grid") pos.current = clamp(pos.current);
+    }
     if (!reduced()) morph.current = { from: [...now.current], start: performance.now(), enter: false };
+    setSettled(false);
     wake();
   };
 
@@ -177,9 +226,11 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
       if (e.ctrlKey || modeRef.current === "grid") return;
       const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const d = e.deltaMode === 1 ? raw * 32 : raw;
-      if ((d > 0 && target.current >= N - 1) || (d < 0 && target.current <= 0)) return;
       e.preventDefault();
-      to(target.current + d / (modeRef.current === "row" ? 420 : 360));
+      if (performance.now() < lock.current) return;
+      const next = target.current + d / (modeRef.current === "row" ? 420 : 360);
+      if (modeRef.current === "row" && (next > N - 1 + 0.3 || next < -0.3)) lock.current = performance.now() + 900;
+      to(next, true);
       rest();
     };
     const onKey = (e: KeyboardEvent) => {
@@ -248,11 +299,19 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (suppress.current) { suppress.current = false; return; }
-    if (focal && Math.round(target.current) !== i) { to(i); return; }
+    if (focal && Math.round(ring(target.current)) % N !== i) { goTo(i); return; }
     open(i);
   };
   const point = (i: number | null) => { hintRef.current = modeRef.current === "grid" ? i : null; setHint(hintRef.current); wake(); };
 
+  // Which covers play their interaction: a few at rest, the one in front in the spiral and the stack, the one pointed at
+  const running = (i: number) => {
+    if (!settled || reduced()) return false;
+    if (hint === i) return true;
+    if (mode === "row") return i >= active && i <= active + 3;
+    if (mode === "spiral" || mode === "stack") return i === active;
+    return false;
+  };
   const current = PROJECTS[active];
   return (
     <>
@@ -269,8 +328,8 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
         <ul className="mn-world" aria-label="Projects">
           {PROJECTS.map((p, i) => (
             <li key={p.id} data-still={p.still || undefined} ref={(el) => { cards.current[i] = el; }} style={{ ["--ratio" as string]: p.ratio } as CSSProperties} data-active={active === i || undefined}>
-              <a href={href(p.id)} draggable={false} className="mn-card" aria-label={`${p.name}, ${p.company}`} onClick={click(i)} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) to(i); }} onPointerEnter={() => point(i)} onPointerLeave={() => point(null)}>
-                <span ref={(el) => { covers.current[i] = el; }} className="mn-cover" style={{ background: p.ground, viewTransitionName: last === p.id ? "mn-hero" : undefined } as CSSProperties}><Covers p={p} /></span>
+              <a href={href(p.id)} draggable={false} className="mn-card" aria-label={`${p.name}, ${p.company}`} onClick={click(i)} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) goTo(i); }} onPointerEnter={() => point(i)} onPointerLeave={() => point(null)}>
+                <span ref={(el) => { covers.current[i] = el; }} className="mn-cover" style={{ background: p.ground, viewTransitionName: last === p.id ? "mn-hero" : undefined } as CSSProperties}><Covers p={p} home run={running(i)} /></span>
                 <span className="mn-cap" aria-hidden="true"><b>{p.name}</b><span>{p.company}</span></span>
               </a>
             </li>
@@ -283,18 +342,18 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
       </div>
 
       <nav className="mn-index" aria-label="Project index">
-        <button type="button" aria-label="Previous project" disabled={mode === "grid" || active === 0} onClick={() => step(-1)}><ArrowLeft size={18} strokeWidth={1.75} /></button>
+        <button type="button" aria-label="Previous project" disabled={mode === "grid"} onClick={() => step(-1)}><ArrowLeft size={18} strokeWidth={1.75} /></button>
         <ol ref={index}>
           {PROJECTS.map((p, i) => (
             <li key={p.id}>
               <button type="button" aria-current={mode !== "grid" && active === i ? "true" : undefined} data-hint={hint === i || undefined}
-                onClick={() => (mode === "grid" ? open(i) : to(i))} onPointerEnter={() => point(i)} onPointerLeave={() => point(null)} onFocus={() => point(i)} onBlur={() => point(null)}>
+                onClick={() => (mode === "grid" ? open(i) : goTo(i))} onPointerEnter={() => point(i)} onPointerLeave={() => point(null)} onFocus={() => point(i)} onBlur={() => point(null)}>
                 <i style={{ background: p.ground }} />{p.short ?? p.name}
               </button>
             </li>
           ))}
         </ol>
-        <button type="button" aria-label="Next project" disabled={mode === "grid" || active === N - 1} onClick={() => step(1)}><ArrowRight size={18} strokeWidth={1.75} /></button>
+        <button type="button" aria-label="Next project" disabled={mode === "grid"} onClick={() => step(1)}><ArrowRight size={18} strokeWidth={1.75} /></button>
       </nav>
     </>
   );

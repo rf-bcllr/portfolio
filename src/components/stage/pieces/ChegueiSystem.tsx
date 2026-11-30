@@ -52,11 +52,13 @@ async function script(a: Act<S>) {
 
 const time = (s: number) => `00:${String(s + 31).padStart(2, "0")}`;
 
-export function ChegueiSystem() {
+/** `cover`: the two phones overlap, one lower than the other, for the project\u2019s cover on the home page. */
+export function ChegueiSystem({ cover = false }: { cover?: boolean }) {
+  const L = cover ? [40, 276] : [50, 360];
   return (
     <Stage
       width={700}
-      height={470}
+      height={cover ? 720 : 470}
       initial={START}
       poster={{ ...START, sent: true, room: true, arrived: true, accepted: true, secs: 6 }}
       script={script}
@@ -68,7 +70,7 @@ export function ChegueiSystem() {
           <span className="cqs-actor" style={{ left: 50 }}>Guardian</span>
           <span className="cqs-actor" style={{ left: 360 }}>School</span>
 
-          <Phone width={290} frame="android" className="cqs-phone" style={{ left: 50 }}>
+          <Phone width={290} frame="android" className="cqs-phone" style={{ left: L[0], top: cover ? 85 : undefined }}>
             <div className="cqs-screen">
               <header className="cqs-head"><span className="cqs-av">A(</span>Aluno (Demo)</header>
               <div className="cqs-transport"><Footprints size={16} /> A pé <ChevronDown size={16} className="cqs-chev" /></div>
@@ -94,7 +96,7 @@ export function ChegueiSystem() {
             </div>
           </Phone>
 
-          <Phone width={290} frame="android" className="cqs-phone" style={{ left: 360 }}>
+          <Phone width={290} frame="android" className="cqs-phone" style={{ left: L[1], top: cover ? 206 : undefined }}>
             <div className="cqs-screen">
               <header className="cqs-head"><span className="cqs-av">S(</span>Staff (Demo)</header>
               <div className="cqs-tabs"><span className="is-on">Chegaram</span><span>Entregues</span></div>
@@ -117,10 +119,16 @@ export function ChegueiSystem() {
           <Fly from={rect("cheguei")} to={rect("row")} go={s.fly} held={s.bud} duration={800} className="cqs-fly">
             <span className="cqs-fly-chip"><Navigation size={16} /> Cheguei</span>
           </Fly>
-          {/* And back: the school's Concluir reaches the parent's card */}
-          <Fly from={rect("aceitar")} to={rect("pstatus")} go={s.back} held={s.backBud} duration={800} className="cqs-fly">
-            <span className="cqs-fly-chip is-ok"><Check size={16} /> Entregue</span>
-          </Fly>
+          {/* And back: the school's own Concluir button crosses over and lands on the parent's status, same size, then the status reads Entregue */}
+          {(() => {
+            const f = rect("aceitar"), t = rect("pstatus");
+            const land = { x: t.x + t.width / 2 - f.width / 2, y: t.y + t.height / 2 - f.height / 2, width: f.width, height: f.height };
+            return (
+              <Fly from={f} to={land} go={s.back} held={s.backBud} duration={800} className="cqs-fly">
+                <span className="cqs-accept" data-ok style={{ width: "100%", height: "100%" }}><Check size={16} /> Concluir</span>
+              </Fly>
+            );
+          })()}
         </>
       )}
     </Stage>

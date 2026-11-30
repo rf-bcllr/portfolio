@@ -30,3 +30,10 @@
 .mn-fit .pc-art { border-radius: 0; background: none; }
 .pc-duo2 img { border-radius: 10px; }
 @media (max-width: 640px) { .pc-duo2, .pc-pair { grid-template-columns: 1fr; } }
+.pc-game.is-fixed { position: fixed; inset: 0; z-index: 80; aspect-ratio: auto; border-radius: 0; }
+.pc-full { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: rgb(17 18 20 / .78); color: #fff; font: 500 14px/1 Switzer, "Helvetica Neue", Arial, sans-serif; opacity: .9; transition: opacity .15s, background-color .15s, scale .15s; }
+.pc-full:hover { opacity: 1; background: #111214; }
+.pc-full:active { scale: .96; }
+.pc-full:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pc-game:fullscreen { aspect-ratio: auto; border-radius: 0; }
+.pc-game:fullscreen .pc-full, .pc-game.is-fixed .pc-full { right: 16px; bottom: auto; top: 16px; }
