@@ -4,7 +4,8 @@ import type { CursorEvent, Transport, Visitor } from "./types";
 import "./live-cursors.css";
 
 const COLORS = ["#0055FF", "#E5484D", "#12A594", "#8E4EC6", "#F76B15", "#D6409F", "#30A46C", "#B87A00"];
-const ANIMALS = ["Capybara", "Toucan", "Jaguar", "Sloth", "Macaw", "Armadillo", "Otter", "Axolotl", "Fox", "Panda", "Llama", "Penguin"];
+// Final Fantasy bestiary
+const ANIMALS = ["Cactuar", "Tonberry", "Chocobo", "Malboro", "Flan", "Bomb", "Coeurl", "Sahagin", "Funguar", "Mandragora", "Ahriman", "Ochu", "Moogle", "Mu", "Goobbue", "Behemoth", "Adamantoise", "Zu", "Alraune", "PuPu", "Shumi", "Bunyip", "Catoblepas", "Shoopuf", "Qiqirn", "Apkallu", "Gigas", "Puk", "Gnath", "Namazu"];
 const REACTIONS = ["👋🏾", "❤️", "🔥", "👏", "😂", "🎉"];
 
 const SEND_INTERVAL = 100; // ms between position broadcasts (~10/s, Supabase's default client limit)
