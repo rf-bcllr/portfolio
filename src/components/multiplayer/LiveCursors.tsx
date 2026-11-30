@@ -31,10 +31,22 @@ const toShared = (clientX: number, clientY: number): Point => ({
 });
 const toClient = ({ x, y }: Point): Point => ({ x: window.innerWidth / 2 + x, y: y - window.scrollY });
 
+// A name from before the bestiary list (a saved session, or a visitor on an older copy of the site)
+// is swapped for a bestiary one, the same one every time for the same visitor.
+const inBestiary = (name: string) => ANIMALS.some((a) => name === `Anonymous ${a}`);
+const bestiaryName = (id: string) => {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `Anonymous ${ANIMALS[h % ANIMALS.length]}`;
+};
+
 function loadVisitor(): Visitor {
   try {
     const saved = sessionStorage.getItem("live-cursors-visitor");
-    if (saved) return JSON.parse(saved) as Visitor;
+    if (saved) {
+      const v = JSON.parse(saved) as Visitor;
+      return inBestiary(v.name) ? v : { ...v, name: bestiaryName(v.id) };
+    }
   } catch {
     // storage unavailable: a fresh identity is fine
   }
@@ -54,7 +66,7 @@ function loadVisitor(): Visitor {
 // Anyone with the public key can broadcast, so treat every incoming field as untrusted.
 const cleanVisitor = (v: Visitor): Visitor => ({
   id: String(v.id).slice(0, 64),
-  name: String(v.name).slice(0, 24),
+  name: /^Anonymous /.test(String(v.name)) && !inBestiary(String(v.name)) ? bestiaryName(String(v.id)) : String(v.name).slice(0, 24),
   color: /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : COLORS[0],
 });
 const isTypingTarget = (el: EventTarget | null) =>
