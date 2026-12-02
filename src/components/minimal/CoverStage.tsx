@@ -53,7 +53,7 @@ export function Covers({ p, home = false, live = false, run = false }: { p: Proj
 
 export function CoverStage({ href, onOpen, last }: { href: (id: string) => string; onOpen: (id: string) => void; last: string | null }) {
   const [mode, setMode] = useState<Mode>(memory.mode);
-  const [active, setActive] = useState(() => Math.round(memory.pos));
+  const [active, setActive] = useState(() => Math.round(ring(memory.pos)) % N);
   const [hint, setHint] = useState<number | null>(null);
   const [settled, setSettled] = useState(false);
   const [liveReady, setLiveReady] = useState(false);
