@@ -1,4 +1,6 @@
 # Tasks
+- [ ] Complete Google Search Console setup: confirm connection/property access, verification and sitemap submission; request approval before publishing any necessary changes.
+- [ ] Address approved current SEO issues: add the missing AI-readable summary, preserve the existing valid sitemap and update stale findings after verification.
 - [x] Apply lightweight shared motion, assistant/certifications enter and exit, explicit transition properties and touch feedback; verified desktop, 831px, 390px, 320px, repeated toggles, keyboard focus and reduced motion. Cover engine unchanged; no comparative FPS benchmark.
 - [x] Verify the updated Home, Resume, Play, and Certifications without changing them; redesign only the AI chat to match the minimal portfolio and verify its conversation flow. Build passes, real AI response and interview switch verified, 320/390/855px checked; unrelated existing lint errors left unchanged.
 - [x] Replace Gravedigger battle art with the medical reaper, remove Action gradient shine, and refine the Hero resize cursor to black without its name tag; browser confirmed cursor/Action and art mapping, game syntax passed; full boss encounter not replayed.
