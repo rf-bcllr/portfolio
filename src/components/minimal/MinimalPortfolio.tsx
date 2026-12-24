@@ -11,6 +11,7 @@ import { person } from "@/components/canvas/shared";
 import { PROJECTS, type Project } from "./content";
 import { CoverStage, Covers } from "./CoverStage";
 import { ResumeView } from "./ResumeView";
+import { AUTHOR, SITE, setPageHead } from "@/lib/pageHead";
 import "./minimal.css";
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,7 +127,30 @@ export function MinimalPortfolio() {
 
   const project = PROJECTS.find((p) => p.id === view);
   useEffect(() => {
-    document.title = project ? `${project.name} | Rafael Bacellar` : view === RESUME ? "Resume | Rafael Bacellar" : "Rafael Bacellar | Senior product designer";
+    if (view === RESUME) {
+      setPageHead({
+        title: "Resume | Rafael Bacellar",
+        description: "Rafael Bacellar's resume: experience as a senior product designer, recommendations, certifications and a downloadable PDF.",
+        path: "/resume",
+        jsonLd: { "@type": "ProfilePage", url: `${SITE}/resume`, name: "Resume | Rafael Bacellar", mainEntity: { ...AUTHOR, jobTitle: "Senior product designer" } },
+      });
+      return;
+    }
+    // A project opens on the home address (/#slug), so its canonical stays the home page
+    setPageHead({
+      title: project ? `${project.name} | Rafael Bacellar` : "Rafael Bacellar | Senior product designer",
+      description: project
+        ? `${project.line} A product design project by Rafael Bacellar.`
+        : "Senior product designer working on education, SaaS and games, for B2B and B2C products. Selected work and resume.",
+      path: "/",
+      jsonLd: {
+        "@type": "CollectionPage",
+        url: `${SITE}/`,
+        name: "Selected work | Rafael Bacellar",
+        author: AUTHOR,
+        hasPart: PROJECTS.map((p) => ({ "@type": "CreativeWork", name: p.name, description: p.line, url: `${SITE}/#${p.id}`, creator: AUTHOR })),
+      },
+    });
   }, [project, view]);
   const link = (id: string | null) => ({
     href: path(id),

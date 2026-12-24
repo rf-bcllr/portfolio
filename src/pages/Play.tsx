@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { WorkProjectCard } from "@/components/WorkProjectCard";
 import { featuredProjects, type FeaturedProject } from "@/data/featuredProjects";
 import questLogo from "@/assets/quest-logo.png.asset.json";
+import { AUTHOR, SITE, setPageHead } from "@/lib/pageHead";
 
 /* Game case ids (public/game/js/data.js) → portfolio project slugs */
 const CASE_TO_SLUG: Record<string, string> = {
@@ -89,18 +90,19 @@ export default function Play() {
   }, []);
 
   useEffect(() => {
-    const prevTitle = document.title;
-    document.title = "Quest for the Next Product";
-    const meta = document.querySelector('meta[name="description"]');
-    const prevDesc = meta?.getAttribute("content") ?? null;
-    meta?.setAttribute(
-      "content",
-      "A playable pixel-art portfolio: explore a product design career, discover projects, and face its challenges."
-    );
-    return () => {
-      document.title = prevTitle;
-      if (meta && prevDesc !== null) meta.setAttribute("content", prevDesc);
-    };
+    setPageHead({
+      title: "Quest for the Next Product | Rafael Bacellar",
+      description: "A playable pixel-art portfolio: explore a product design career, discover projects, and face its challenges.",
+      path: "/play",
+      jsonLd: {
+        "@type": "VideoGame",
+        name: "End-to-End: Quest for the Next Product",
+        description: "A side-scrolling game about a design career, playable in the browser.",
+        url: `${SITE}/play`,
+        gamePlatform: "Web browser",
+        author: AUTHOR,
+      },
+    });
   }, []);
 
   const post = useCallback((msg: Record<string, unknown>) => {
