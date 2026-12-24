@@ -1,5 +1,6 @@
 /** Resume: a small portrait, the work history, what colleagues say, and the PDF. */
 import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import inisAvatar from "@/assets/inis-avatar.png";
 import esdrasAvatar from "@/assets/esdras-avatar.png";
@@ -54,7 +55,7 @@ export function ResumeView() {
         </div>
       </section>
 
-      {certs && <CertificationsModal onClose={() => setCerts(false)} />}
+      <AnimatePresence>{certs && <CertificationsModal key="certifications" onClose={() => setCerts(false)} />}</AnimatePresence>
     </article>
   );
 }

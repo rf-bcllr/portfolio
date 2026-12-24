@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { BriefcaseBusiness, MessageCircle, RotateCcw, X } from "lucide-react";
@@ -19,6 +20,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { overlayMotion } from "@/components/minimal/motion";
 
 const STORAGE_KEY = "rfbcllr-ask-portfolio-v1";
 const CHAT_ID = "ask-portfolio";
@@ -111,6 +113,7 @@ function AgentAvatar({ className }: { className?: string }) {
 }
 
 function ChatPanel({ onClose }: { onClose: () => void }) {
+  const reducedMotion = useReducedMotion();
   const initial = useMemo(loadMessages, []);
   const [error, setError] = useState<string | null>(null);
   const [mode, setModeState] = useState<Mode>(loadMode);
@@ -186,8 +189,12 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div
+    <motion.div
       ref={panelRef}
+      initial={reducedMotion ? false : { opacity: 0, scale: 0.97, y: 6 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.97, y: reducedMotion ? 0 : 4, transition: { duration: reducedMotion ? 0 : overlayMotion.exit, ease: overlayMotion.ease } }}
+      transition={{ duration: reducedMotion ? 0 : overlayMotion.enter, ease: overlayMotion.ease }}
       role="dialog"
       aria-modal="true"
       aria-label={interview ? "Job interview with Rafael's AI" : "Ask about Rafael's work"}
@@ -333,7 +340,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           </PromptInputFooter>
         </PromptInput>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -346,7 +353,11 @@ export function AskPortfolio() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      requestAnimationFrame(() => launcherRef.current?.focus());
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -391,9 +402,9 @@ export function AskPortfolio() {
     requestAnimationFrame(() => launcherRef.current?.focus());
   };
 
-  return open ? (
-    <ChatPanel onClose={close} />
-  ) : (
+  return <>
+    <AnimatePresence>{open && <ChatPanel key="chat" onClose={close} />}</AnimatePresence>
+    {!open && (
     <Button
       ref={launcherRef}
       variant="ghost" type="button"
@@ -417,5 +428,6 @@ export function AskPortfolio() {
         Ask about my work
       </span>
     </Button>
-  );
+    )}
+  </>;
 }

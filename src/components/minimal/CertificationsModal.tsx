@@ -1,6 +1,8 @@
 /** Certificates, as a dialog over the Resume page: the same list the old page held, in the new layout. */
 import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
+import { overlayMotion } from "./motion";
 
 export const certifications = [
   { title: "Foundations of UX Design", by: "Google", href: "https://www.coursera.org/account/accomplishments/certificate/AHMR4UGP2G98" },
@@ -13,6 +15,7 @@ export const certifications = [
 ];
 
 export function CertificationsModal({ onClose }: { onClose: () => void }) {
+  const reducedMotion = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -31,15 +34,22 @@ export function CertificationsModal({ onClose }: { onClose: () => void }) {
     return () => { document.removeEventListener("keydown", onKey, true); document.body.style.overflow = overflow; prev?.focus(); };
   }, [onClose]);
   return (
-    <div className="mn-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="mn-cert-t" className="mn-modal-box">
+    <motion.div className="mn-modal"
+      initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : overlayMotion.exit, ease: overlayMotion.ease } }}
+      transition={{ duration: reducedMotion ? 0 : overlayMotion.enter, ease: overlayMotion.ease }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <motion.div ref={box} role="dialog" aria-modal="true" aria-labelledby="mn-cert-t" className="mn-modal-box"
+        initial={reducedMotion ? false : { scale: 0.97, y: 8 }} animate={{ scale: 1, y: 0 }}
+        exit={{ scale: reducedMotion ? 1 : 0.97, y: reducedMotion ? 0 : 4, transition: { duration: reducedMotion ? 0 : overlayMotion.exit, ease: overlayMotion.ease } }}
+        transition={{ duration: reducedMotion ? 0 : overlayMotion.enter, ease: overlayMotion.ease }}>
         <header><h2 id="mn-cert-t">Certifications</h2><button type="button" aria-label="Close" onClick={onClose}><X size={18} /></button></header>
         <ul>
           {certifications.map((c) => (
             <li key={c.title}><a href={c.href} target="_blank" rel="noreferrer"><span><b>{c.title}</b><em>{c.by}</em></span><ArrowUpRight size={18} aria-hidden="true" /></a></li>
           ))}
         </ul>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
