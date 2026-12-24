@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, GalleryHorizontal, LayoutGrid, Layers, Tornado } from "lucide-react";
 import { PROJECTS, type Project } from "./content";
-import { mix, pose, rowScroll, type Mode, type Pose, type StageBox } from "./layouts";
+import { mix, pose, rowScroll, deck, type Mode, type Pose, type StageBox } from "./layouts";
 
 const MODES: { id: Mode; label: string; Icon: typeof Layers }[] = [
   { id: "row", label: "Row", Icon: GalleryHorizontal },
@@ -85,8 +85,13 @@ export function CoverStage({ href, onOpen, last }: { href: (id: string) => strin
     const pad = parseFloat(cs.paddingLeft);
     const narrow = w < 700;
     const base = Math.min(bottom - top - 34, 620, narrow ? w * 1.02 : Infinity);
-    box.current = { w, h, pad, top, bottom, base, gap: narrow ? 12 : 20, ratios: PROJECTS.map((p) => p.ratio) };
+    // Where the words actually end: the stack has room above the legend only below them
+    const intro = el.parentElement?.querySelector(".mn-intro");
+    const introBottom = intro ? intro.getBoundingClientRect().bottom - el.getBoundingClientRect().top : top;
+    box.current = { w, h, pad, top, bottom, intro: introBottom, base, gap: narrow ? 12 : 20, ratios: PROJECTS.map((p) => p.ratio) };
     el.style.setProperty("--base", `${base}px`);
+    // The legend rises with the deck, so the two stay one block wherever the deck lands
+    (el.parentElement ?? el).style.setProperty("--cap-lift", `${deck(box.current).lift.toFixed(1)}px`);
   }, []);
 
   const written = useRef<Record<string, string>[]>(Array.from({ length: N }, () => ({})));

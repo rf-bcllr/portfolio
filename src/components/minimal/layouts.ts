@@ -5,7 +5,7 @@
  */
 export type Mode = "row" | "spiral" | "stack" | "grid";
 export type Pose = { x: number; y: number; z: number; ry: number; rz: number; s: number; o: number; clip: number; cap: number; veil: number };
-export type StageBox = { w: number; h: number; pad: number; top: number; bottom: number; base: number; gap: number; ratios: number[] };
+export type StageBox = { w: number; h: number; pad: number; top: number; bottom: number; intro: number; base: number; gap: number; ratios: number[] };
 
 const CAP = 34; // the caption line under a cover
 
@@ -63,20 +63,39 @@ function spiral(b: StageBox, i: number, pos: number): Pose {
 }
 
 const DECK = 1.3; // every card in the stack is cropped to this shape, from its foot
-function stack(b: StageBox, i: number, pos: number): Pose {
-  // The front card leaves one way and comes back from the bottom of the deck
-  const d = around(i, pos, b.ratios.length, -1);
+const PEEK = 26; // the first band's rise above the card in front of it
+const PEEK_K = 0.86; // each band rises this much of the one before it
+const DEPTH = 6.2; // covers fade out past this many places behind the front one
+const peekAt = (behind: number) => (PEEK * (1 - Math.pow(PEEK_K, behind))) / (1 - PEEK_K);
+
+/**
+ * The stack's shape on a stage: the front card, the bands that rise behind it, and where the
+ * front card's top edge lands. On a phone the deck is shorter than the page, so it sits between
+ * the words and the legend instead of resting on the legend at the foot of the screen.
+ */
+export function deck(b: StageBox) {
   const room = b.bottom - b.top - 64;
   const width = Math.min(b.w - b.pad * 2, 760, (room - 96) * DECK);
   const height = width / DECK;
+  const bands = peekAt(Math.min(b.ratios.length - 1, DEPTH));
+  const narrow = b.w < 700;
+  const anchor = narrow ? (b.intro + b.bottom - 64) / 2 - (height - bands) / 2 : b.bottom - 64 - height;
+  // How far the deck rose from the foot of the screen: the legend follows it by the same amount
+  const lift = narrow ? Math.max(0, (b.bottom - 64 - b.intro - height - bands) / 2) : 0;
+  return { width, height, bands, anchor, lift };
+}
+
+function stack(b: StageBox, i: number, pos: number): Pose {
+  // The front card leaves one way and comes back from the bottom of the deck
+  const d = around(i, pos, b.ratios.length, -1);
+  const { width, height, anchor } = deck(b);
   const s = width / (b.base * b.ratios[i]);
   const full = width / b.ratios[i];
   const behind = Math.max(0, d);
   const gone = Math.max(0, -d);
   const k = 1 - 0.055 * behind;
   // Center of the uncropped card, so that the cropped top edge lands where the deck needs it
-  const peek = 26 * (1 - Math.pow(0.86, behind)) / 0.14;
-  const topEdge = b.bottom - 64 - height - peek + gone * 120;
+  const topEdge = anchor - peekAt(behind) + gone * 120;
   return {
     x: gone * (i % 2 ? 40 : -40),
     y: topEdge + (full * k) / 2 - b.h / 2,

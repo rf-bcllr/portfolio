@@ -55,7 +55,7 @@
 .mn-cap b { flex:none; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .mn-cap span { overflow:hidden; text-overflow:ellipsis; color:var(--soft); }
 .mn-stage[data-mode="grid"] .mn-cap span { display:none; }
-.mn-focus { position:absolute; inset:auto 0 0; z-index:3; padding:26px var(--pad) 84px; background:linear-gradient(rgb(255 255 255 / 0), #fff 22px); text-align:center; pointer-events:none; opacity:0; transition:opacity .2s; }
+.mn-focus { position:absolute; inset:auto 0 0; z-index:3; padding:26px var(--pad) 84px; background:linear-gradient(rgb(255 255 255 / 0), #fff 22px); text-align:center; pointer-events:none; opacity:0; transition:opacity .2s, padding-bottom .3s var(--motion-ease); }
 .mn-focus[data-on] { opacity:1; transition:opacity .4s .35s; }
 .mn-focus p { animation:mn-in .35s var(--motion-ease); }
 .mn-focus span { margin-left:10px; color:var(--soft); }
@@ -169,6 +169,8 @@ body:has(.mn-index) .live-arrival { bottom:84px; }
   .mn-modes button { height:44px; }
   .mn-focus span { display:block; margin:0; font-size:14px; }
   .mn-focus { padding:14px var(--pad) 66px; background:linear-gradient(rgb(255 255 255 / 0), #fff 12px); }
+  /* The stack now sits between the words and the legend, so the legend rises to meet it */
+  .mn-stage[data-mode="stack"] ~ .mn-focus { padding-bottom:calc(66px + var(--cap-lift, 0px)); }
   .mn-index { gap:0; padding-right:calc(var(--pad) + 52px); }
   .mn-index > button { display:none; }
   .mn-index ol { margin-left:2px; mask-image:linear-gradient(90deg, #000 88%, transparent); }
